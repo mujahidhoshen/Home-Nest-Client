@@ -27,25 +27,37 @@ export default function PropertyDetails() {
   const [loading, setLoading] = useState(true);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [error, setError] = useState("");
+  const [reviewError, setReviewError] = useState("");
   const [form, setForm] = useState({ rating: "5", reviewText: "" });
 
   useEffect(() => {
     let alive = true;
     setLoading(true);
     setError("");
+    setReviewError("");
+    setProperty(null);
+    setReviews([]);
 
-    Promise.all([propertyApi.byId(id), reviewApi.byProperty(id)])
-      .then(([propertyData, reviewData]) => {
+    async function loadDetails() {
+      try {
+        const propertyData = await propertyApi.byId(id);
         if (!alive) return;
         setProperty(propertyData);
-        setReviews(reviewData);
-      })
-      .catch((err) => {
+
+        try {
+          const reviewData = await reviewApi.byProperty(id);
+          if (alive) setReviews(reviewData);
+        } catch (err) {
+          if (alive) setReviewError(err.message || "Unable to load reviews");
+        }
+      } catch (err) {
         if (alive) setError(err.message || "Unable to load property details");
-      })
-      .finally(() => {
+      } finally {
         if (alive) setLoading(false);
-      });
+      }
+    }
+
+    loadDetails();
 
     return () => {
       alive = false;
@@ -213,6 +225,8 @@ export default function PropertyDetails() {
                     <p className="mt-4 leading-7 text-[var(--hn-muted)]">{review.reviewText}</p>
                   </article>
                 ))
+              ) : reviewError ? (
+                <EmptyState title="Reviews are unavailable" description={reviewError} />
               ) : (
                 <EmptyState title="No reviews yet" description="Be the first to leave a helpful rating for this property." />
               )}
