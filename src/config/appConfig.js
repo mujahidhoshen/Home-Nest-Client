@@ -6,7 +6,7 @@ export const appConfig = {
   
   // API Configuration
   api: {
-    baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000",
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:5001",
     timeout: 30000,
     retryAttempts: 3,
     retryDelay: 1000

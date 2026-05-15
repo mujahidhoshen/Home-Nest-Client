@@ -38,7 +38,7 @@ export default function MyProperties() {
     setDeleting(true);
 
     try {
-      await propertyApi.delete(deleteTarget._id, user.email);
+      await propertyApi.delete(deleteTarget._id);
       setProperties((current) => current.filter((property) => property._id !== deleteTarget._id));
       toast.success("Property deleted successfully");
       setDeleteTarget(null);

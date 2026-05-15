@@ -66,16 +66,17 @@ export default function PropertyDetails() {
       return;
     }
 
+    if (form.reviewText.trim().length > 500) {
+      toast.error("Reviews must be 500 characters or fewer");
+      return;
+    }
+
     setReviewLoading(true);
     try {
       const result = await reviewApi.create({
         propertyId: property._id,
-        propertyName: property.propertyName,
-        propertyThumbnail: property.imageUrl,
-        reviewerName: user.displayName || user.email,
-        reviewerEmail: user.email,
         rating: Number(form.rating),
-        reviewText: form.reviewText
+        reviewText: form.reviewText.trim()
       });
 
       setReviews((current) => [result.review, ...current]);
@@ -189,6 +190,7 @@ export default function PropertyDetails() {
                   label="Review"
                   value={form.reviewText}
                   onChange={(event) => setForm((current) => ({ ...current, reviewText: event.target.value }))}
+                  maxLength={500}
                   placeholder="Share a concise note about the property, location, or listing quality."
                 />
                 <Button type="submit" disabled={reviewLoading}>

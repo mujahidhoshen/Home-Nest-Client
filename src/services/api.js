@@ -1,8 +1,36 @@
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
+import { auth } from "../firebase/firebase.config.js";
+
+const LOCAL_API_URL = "http://localhost:5001";
+const PRODUCTION_API_URL = "https://home-nest-server-mu.vercel.app";
+
+function isLocalhostUrl(url) {
+  if (!url) return false;
+
+  try {
+    const { hostname } = new URL(url);
+    return hostname === "localhost" || hostname === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
+function getApiUrl() {
+  const configuredUrl = import.meta.env.VITE_API_URL?.trim();
+
+  if (import.meta.env.PROD && isLocalhostUrl(configuredUrl)) {
+    return PRODUCTION_API_URL;
+  }
+
+  return configuredUrl || (import.meta.env.DEV ? LOCAL_API_URL : PRODUCTION_API_URL);
+}
+
+const API_URL = getApiUrl().replace(/\/$/, "");
 
 async function request(path, options = {}) {
+  const token = await auth.currentUser?.getIdToken();
   const headers = {
     "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers
   };
 
@@ -37,8 +65,8 @@ export const propertyApi = {
       method: "PUT",
       body: JSON.stringify(property)
     }),
-  delete: (id, userEmail) =>
-    request(`/api/properties/${id}?userEmail=${encodeURIComponent(userEmail)}`, {
+  delete: (id) =>
+    request(`/api/properties/${id}`, {
       method: "DELETE"
     })
 };

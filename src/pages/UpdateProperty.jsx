@@ -43,10 +43,7 @@ export default function UpdateProperty() {
     setSaving(true);
 
     try {
-      await propertyApi.update(id, {
-        ...payload,
-        userEmail: user.email
-      });
+      await propertyApi.update(id, payload);
       toast.success("Property updated successfully");
       navigate(`/properties/${id}`);
     } catch (err) {
